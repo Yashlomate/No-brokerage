@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}{{ listing.title }} — Zero Brokerage{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="detail-grid">
+
+    <!-- LEFT: MEDIA -->
+    <div>
+      {% with imgs=listing.images.all %}
+        {% if imgs %}
+          <img id="main-image" class="primary-image" src="{{ imgs.0.image.url }}" alt="{{ listing.title }}" />
+          <div class="image-thumbs">
+            {% for img in imgs %}
+              <img class="image-thumb" src="{{ img.image.url }}" alt="thumb" />
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="primary-image" style="display:flex;align-items:center;justify-content:center;font-size:5rem;background:#EEF2FF;border-radius:12px;height:360px;">
+            {% if listing.category %}{{ listing.category.icon }}{% else %}🛒{% endif %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% if listing.videos.all %}
+      <div style="margin-top: 16px;">
+        <p style="font-weight:600; margin-bottom:8px;">📹 Video</p>
+        {% for vid in listing.videos.all %}
+        <video controls style="width:100%; border-radius:12px; background:#000;">
+          <source src="{{ vid.video.url }}">
+          Your browser does not support video.
+        </video>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- DESCRIPTION -->
+      <div class="detail-card" style="margin-top:20px;">
+        <h3 style="font-weight:700; margin-bottom:10px;">About this item</h3>
+        <p style="color:var(--text-muted); line-height:1.65; white-space:pre-line;">{{ listing.description }}</p>
+      </div>
+    </div>
+
+    <!-- RIGHT: INFO + BUY -->
+    <div>
+      <div class="detail-card">
+        {% if listing.is_sold %}
+          <span class="badge-sold" style="font-size:0.9rem; padding:4px 12px;">SOLD</span>
+          <br><br>
+        {% endif %}
+
+        <div class="detail-price">₹{{ listing.price|floatformat:0 }}</div>
+        <div class="detail-title">{{ listing.title }}</div>
+
+        <div class="info-row">📦 Condition: <span>{{ listing.get_condition_display }}</span></div>
+        <div class="info-row">
+          {% if listing.category %}🏷️ Category: <span>{{ listing.category.icon }} {{ listing.category.name }}</span>{% endif %}
+        </div>
+        <div class="info-row">📍 Location: <span>{{ listing.location }}</span></div>
+        <div class="info-row">👁️ Views: <span>{{ listing.views }}</span></div>
+
+        <hr class="divider" />
+
+        <div class="seller-card">
+          <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:2px;">Seller</div>
+          <div class="seller-name">
+            {{ listing.seller.get_full_name|default:listing.seller.username }}
+          </div>
+          <div style="font-size:0.85rem; color:var(--text-muted);">Member since {{ listing.seller.date_joined|date:"M Y" }}</div>
+        </div>
+
+        <a class="contact-number" href="tel:{{ listing.contact_number }}">
+          📞 {{ listing.contact_number }}
+        </a>
+
+        <hr class="divider" />
+
+        {% if listing.is_sold %}
+          <div class="btn btn-primary" style="background:#ccc; cursor:not-allowed; opacity:0.7;">Item Sold</div>
+        {% elif user.is_authenticated and user != listing.seller %}
+          <a href="{% url 'buy_listing' listing.pk %}" class="btn btn-accent">🛒 Buy Now</a>
+        {% elif not user.is_authenticated %}
+          <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary">Login to Buy</a>
+        {% else %}
+          <a href="{% url 'dashboard' %}" class="btn btn-outline">View in Dashboard</a>
+        {% endif %}
+
+        <p style="font-size:0.78rem; color:var(--text-muted); margin-top:12px; text-align:center;">
+          🔒 Zero Brokerage charges 0% commission on this transaction.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- RELATED LISTINGS -->
+  {% if related %}
+  <section class="section">
+    <h2 class="section-title">Similar Listings</h2>
+    <div class="listings-grid">
+      {% for item in related %}
+      <a href="{% url 'listing_detail' item.pk %}" class="listing-card">
+        {% with img=item.get_primary_image %}
+          {% if img %}
+            <img class="card-media" src="{{ img.image.url }}" alt="{{ item.title }}" loading="lazy" />
+          {% else %}
+            <div class="card-media-placeholder">{% if item.category %}{{ item.category.icon }}{% else %}🛒{% endif %}</div>
+          {% endif %}
+        {% endwith %}
+        <div class="card-body">
+          <div class="card-price">₹{{ item.price|floatformat:0 }}</div>
+          <div class="card-title">{{ item.title }}</div>
+          <div class="card-meta"><span>📍 {{ item.location }}</span></div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}Zero Brokerage — Buy & Sell Near You{% endblock %}
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <h1>Buy & Sell.<br><span>Zero</span> Commission.</h1>
+  <p>India's simplest marketplace. No brokerage. No hidden fees. Ever.</p>
+  <form method="GET" action="{% url 'home' %}">
+    <div class="search-bar">
+      {{ form.q }}
+      <button type="submit" class="search-btn">🔍 Search</button>
+    </div>
+  </form>
+</section>
+
+<!-- CATEGORY BAR -->
+<div class="categories-bar">
+  <div class="categories-inner">
+    <a href="{% url 'home' %}" class="cat-btn {% if not selected_category %}active{% endif %}">🏠 All</a>
+    {% for cat in categories %}
+      <a href="?category={{ cat.slug }}" class="cat-btn {% if selected_category == cat.slug %}active{% endif %}">
+        {{ cat.icon }} {{ cat.name }}
+      </a>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- PRICE FILTER -->
+<div class="container">
+  <div style="padding: 16px 0 0; display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+    <form method="GET" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+      {% if request.GET.q %}<input type="hidden" name="q" value="{{ request.GET.q }}">{% endif %}
+      {% if request.GET.category %}<input type="hidden" name="category" value="{{ request.GET.category }}">{% endif %}
+      {{ form.min_price }}
+      {{ form.max_price }}
+      <button type="submit" class="btn btn-outline" style="padding: 10px 18px; width: auto;">Filter</button>
+      <a href="{% url 'home' %}" style="font-size: 0.85rem; color: var(--text-muted);">Clear</a>
+    </form>
+  </div>
+
+  <!-- LISTINGS -->
+  <section class="section">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h2 class="section-title" style="margin: 0;">
+        {% if request.GET.q %}Results for "{{ request.GET.q }}"{% else %}Fresh Listings{% endif %}
+      </h2>
+      <span style="color: var(--text-muted); font-size: 0.9rem;">{{ listings.count }} item{{ listings.count|pluralize }}</span>
+    </div>
+
+    {% if listings %}
+    <div class="listings-grid">
+      {% for listing in listings %}
+      <a href="{% url 'listing_detail' listing.pk %}" class="listing-card">
+        {% with img=listing.get_primary_image %}
+          {% if img %}
+            <img class="card-media" src="{{ img.image.url }}" alt="{{ listing.title }}" loading="lazy" />
+          {% else %}
+            <div class="card-media-placeholder">
+              {% if listing.category %}{{ listing.category.icon }}{% else %}🛒{% endif %}
+            </div>
+          {% endif %}
+        {% endwith %}
+        <div class="card-body">
+          <div class="card-price">₹{{ listing.price|floatformat:0 }}</div>
+          <div class="card-title">{{ listing.title }}</div>
+          <div class="card-meta">
+            <span>📍 {{ listing.location }}</span>
+            {% if listing.is_sold %}
+              <span class="badge-sold">SOLD</span>
+            {% else %}
+              <span>{{ listing.get_condition_display }}</span>
+            {% endif %}
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <span class="emoji">🔍</span>
+      <h3>No listings found</h3>
+      <p>Try different search terms or <a href="{% url 'home' %}">browse all</a></p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+
+{% endblock %}

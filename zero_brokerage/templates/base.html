@@ -1,0 +1,60 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Zero Brokerage — Buy & Sell Near You{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="{% url 'home' %}" class="nav-brand">Zero<span>Brokerage</span></a>
+  <div class="nav-links">
+    {% if user.is_authenticated %}
+      <a href="{% url 'create_listing' %}" class="btn-sell">+ Sell Now</a>
+      <a href="{% url 'dashboard' %}" class="hide-mobile">My Account</a>
+      <a href="{% url 'profile' %}" class="hide-mobile">Profile</a>
+      <a href="{% url 'logout' %}">Logout</a>
+    {% else %}
+      <a href="{% url 'login' %}">Login</a>
+      <a href="{% url 'register' %}" class="btn-sell">Register</a>
+    {% endif %}
+  </div>
+</nav>
+
+<!-- MESSAGES -->
+{% if messages %}
+  <div style="padding: 12px 24px; max-width: 1240px; margin: 0 auto;">
+    {% for message in messages %}
+      <div class="alert {% if message.tags == 'error' %}alert-error{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %}">
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-brand">Zero<span>Brokerage</span></div>
+  <p>India's zero-commission marketplace. Managed by <strong>Yash Lomate</strong>.</p>
+  <p style="margin-top:6px;">© 2024 Zero Brokerage. All rights reserved.</p>
+</footer>
+
+<script>
+// Thumbnail switcher on detail page
+document.querySelectorAll('.image-thumb').forEach(thumb => {
+  thumb.addEventListener('click', function() {
+    const main = document.getElementById('main-image');
+    if (main) main.src = this.src;
+    document.querySelectorAll('.image-thumb').forEach(t => t.style.borderColor = 'transparent');
+    this.style.borderColor = 'var(--primary)';
+  });
+});
+</script>
+</body>
+</html>

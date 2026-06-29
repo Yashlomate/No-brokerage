@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Purchase Confirmed! — Zero Brokerage{% endblock %}
+{% block content %}
+<div class="success-page">
+  <div class="success-card">
+    <div class="success-icon">🎉</div>
+    <h2>Purchase Confirmed!</h2>
+    <p style="color:var(--text-muted); margin-bottom:16px;">
+      Your order has been placed. A confirmation email has been sent to <strong>{{ request.user.email }}</strong>.
+    </p>
+
+    <div class="success-detail">
+      <p><strong>Item:</strong> {{ purchase.listing.title }}</p>
+      <p><strong>Amount:</strong> ₹{{ purchase.amount|floatformat:0 }}</p>
+      <p><strong>Payment:</strong> {{ purchase.get_payment_method_display }}</p>
+      <p><strong>Status:</strong> {{ purchase.get_status_display }}</p>
+    </div>
+
+    <div style="background: #DBEAFE; border-radius: 8px; padding: 14px; margin-bottom: 20px; text-align:left;">
+      <p style="font-weight:700; color:#1E40AF; margin-bottom:6px;">📞 Contact the Seller</p>
+      <a href="tel:{{ purchase.listing.contact_number }}" style="font-size:1.2rem; font-weight:800; color:var(--primary);">
+        {{ purchase.listing.contact_number }}
+      </a>
+      <p style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">
+        Coordinate pickup or delivery directly with {{ purchase.listing.seller.get_full_name|default:purchase.listing.seller.username }}.
+      </p>
+    </div>
+
+    <div style="display:flex; gap:10px; flex-direction:column;">
+      <a href="{% url 'dashboard' %}" class="btn btn-primary">View My Orders</a>
+      <a href="{% url 'home' %}" class="btn btn-outline">Continue Shopping</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

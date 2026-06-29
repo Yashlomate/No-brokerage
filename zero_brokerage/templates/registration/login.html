@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Login — Zero Brokerage{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">Zero<span>Brokerage</span></div>
+    <div class="auth-subtitle">Login to buy & sell for free</div>
+
+    {% if form.errors %}
+    <div class="alert alert-error">Invalid username or password.</div>
+    {% endif %}
+
+    <form method="POST">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" name="username" class="form-input" placeholder="Your username" autofocus />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" class="form-input" placeholder="Password" />
+      </div>
+      {% if next %}
+        <input type="hidden" name="next" value="{{ next }}" />
+      {% endif %}
+      <button type="submit" class="btn btn-primary">Login →</button>
+    </form>
+    <div class="auth-link">Don't have an account? <a href="{% url 'register' %}">Register free</a></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard — Zero Brokerage{% endblock %}
+{% block content %}
+
+<div class="dashboard-header">
+  <div class="container">
+    <h1>👋 Hi, {{ user.first_name|default:user.username }}</h1>
+    <p style="opacity:0.8; margin-top:4px;">Manage your listings and purchases</p>
+  </div>
+</div>
+
+<div class="container">
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-number">{{ my_listings.count }}</div>
+      <div class="stat-label">Total Listings</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">{{ my_listings|length }}</div>
+      <div class="stat-label">Active Ads</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">{{ my_purchases.count }}</div>
+      <div class="stat-label">Purchases Made</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">₹0</div>
+      <div class="stat-label">Commission Paid</div>
+    </div>
+  </div>
+
+  <!-- MY LISTINGS -->
+  <div class="table-card">
+    <div class="table-head">
+      <span>📦 My Listings</span>
+      <a href="{% url 'create_listing' %}" class="btn btn-accent" style="width:auto; padding:8px 16px; font-size:0.85rem;">+ New Ad</a>
+    </div>
+
+    {% if my_listings %}
+      {% for listing in my_listings %}
+      <div class="listing-row">
+        {% with img=listing.get_primary_image %}
+          {% if img %}
+            <img class="row-thumb" src="{{ img.image.url }}" alt="" />
+          {% else %}
+            <div class="row-thumb" style="display:flex;align-items:center;justify-content:center;background:#EEF2FF;">
+              {% if listing.category %}{{ listing.category.icon }}{% else %}🛒{% endif %}
+            </div>
+          {% endif %}
+        {% endwith %}
+        <div class="row-info">
+          <div class="row-title">{{ listing.title }}</div>
+          <div class="row-price">₹{{ listing.price|floatformat:0 }}</div>
+          <div style="font-size:0.78rem; color:var(--text-muted);">
+            {{ listing.location }} • {{ listing.views }} views
+            {% if listing.is_sold %} • <span style="color:var(--danger); font-weight:700;">SOLD</span>{% endif %}
+            {% if not listing.is_active %} • <span style="color:var(--text-muted);">Hidden</span>{% endif %}
+          </div>
+        </div>
+        <div class="row-actions">
+          <a href="{% url 'listing_detail' listing.pk %}" class="btn btn-outline" style="padding:6px 12px; font-size:0.8rem; width:auto;">View</a>
+          {% if not listing.is_sold %}
+          <form method="POST" action="{% url 'mark_sold' listing.pk %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success-outline">Sold</button>
+          </form>
+          {% endif %}
+          <form method="POST" action="{% url 'delete_listing' listing.pk %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger" onclick="return confirm('Remove this listing?')">✕</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">
+        <span class="emoji">📦</span>
+        <h3>No listings yet</h3>
+        <p><a href="{% url 'create_listing' %}">Post your first ad for free →</a></p>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- MY PURCHASES -->
+  <div class="table-card">
+    <div class="table-head">
+      <span>🛒 My Purchases</span>
+    </div>
+
+    {% if my_purchases %}
+      {% for purchase in my_purchases %}
+      <div class="listing-row">
+        {% with img=purchase.listing.get_primary_image %}
+          {% if img %}
+            <img class="row-thumb" src="{{ img.image.url }}" alt="" />
+          {% else %}
+            <div class="row-thumb" style="display:flex;align-items:center;justify-content:center;background:#EEF2FF;">🛒</div>
+          {% endif %}
+        {% endwith %}
+        <div class="row-info">
+          <div class="row-title">{{ purchase.listing.title }}</div>
+          <div class="row-price">₹{{ purchase.amount|floatformat:0 }}</div>
+          <div style="font-size:0.78rem; color:var(--text-muted);">
+            {{ purchase.get_payment_method_display }} •
+            {{ purchase.created_at|date:"d M Y" }} •
+            <span style="color:{% if purchase.status == 'confirmed' %}var(--success){% else %}var(--text-muted){% endif %}; font-weight:600;">
+              {{ purchase.get_status_display }}
+            </span>
+          </div>
+        </div>
+        <div class="row-actions">
+          <a href="{% url 'listing_detail' purchase.listing.pk %}" class="btn btn-outline" style="padding:6px 12px; font-size:0.8rem; width:auto;">View Item</a>
+          <a href="tel:{{ purchase.listing.contact_number }}" class="btn btn-primary" style="padding:6px 12px; font-size:0.8rem; width:auto;">📞 Seller</a>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">
+        <span class="emoji">🛒</span>
+        <h3>No purchases yet</h3>
+        <p><a href="{% url 'home' %}">Browse listings →</a></p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
